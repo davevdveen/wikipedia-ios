@@ -60,17 +60,14 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
 }
 
 + (instancetype)wmf_placesActivityWithURL:(NSURL *)activityURL {
-    NSURLComponents *components = [NSURLComponents componentsWithURL:activityURL resolvingAgainstBaseURL:NO];
-    NSURL *articleURL = nil;
-    for (NSURLQueryItem *item in components.queryItems) {
-        if ([item.name isEqualToString:@"WMFArticleURL"]) {
-            NSString *articleURLString = item.value;
-            articleURL = [NSURL URLWithString:articleURLString];
-            break;
-        }
-    }
     NSUserActivity *activity = [self wmf_pageActivityWithName:@"Places"];
-    activity.webpageURL = articleURL;
+    activity.webpageURL = activityURL.wmf_articleURL;
+    
+    NSString *locationString = activityURL.wmf_locationString;
+    if (locationString != nil) {
+        [activity addUserInfoEntriesFromDictionary:@{@"WMFLocation": locationString}];
+    }
+    
     return activity;
 }
 

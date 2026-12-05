@@ -553,6 +553,14 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         let coordinates: [CLLocationCoordinate2D] =  articles.compactMap({ (article) -> CLLocationCoordinate2D? in
             return article.coordinate
         })
+        return region(for: coordinates)
+    }
+    
+    func region(for coordinate: CLLocationCoordinate2D) -> MKCoordinateRegion {
+        region(for: [coordinate])
+    }
+    
+    func region(for coordinates: [CLLocationCoordinate2D]) -> MKCoordinateRegion {
         guard coordinates.count > 1 else {
             return coordinates.wmf_boundingRegion(with: 10000)
         }
@@ -1230,7 +1238,7 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         }
     }
 
-    @objc func updateViewModeToMap() {
+    func updateViewModeToMap() {
         guard viewIfLoaded != nil else {
             return
         }
@@ -2042,11 +2050,33 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
               view != nil else { // force view instantiation
             return
         }
-        let region = self.region(thatFits: [article])
+        
+        updateViewModeToMap()
+        let region = region(thatFits: [article])
         let displayTitleHTML = article.displayTitleHTML
         let displayTitle = article.displayTitle ?? title
         let searchResult = MWKSearchResult(articleID: 0, revID: 0, title: title, displayTitle: displayTitle, displayTitleHTML: displayTitleHTML, wikidataDescription: article.wikidataDescription, extract: article.snippet, thumbnailURL: article.thumbnailURL, index: nil, titleNamespace: nil, location: article.location)
         currentSearch = PlaceSearch(filter: .top, type: .location, origin: .user, sortStyle: .links, string: nil, region: region, localizedDescription: title, searchResult: searchResult, siteURL: articleURL.wmf_site)
+    }
+    
+    @objc public func showLocation(_ coordinate: CLLocationCoordinate2D) {
+        guard view != nil else { // force view instantiation
+            return
+        }
+
+        updateViewModeToMap()
+        let region = region(for: coordinate)
+        currentSearch = PlaceSearch(
+            filter: .top,
+            type: .location,
+            origin: .user,
+            sortStyle: .links,
+            string: nil,
+            region: region,
+            localizedDescription: nil,
+            searchResult: nil,
+            siteURL: nil
+        )
     }
 
     fileprivate func searchForFirstSearchSuggestion() {

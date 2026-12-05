@@ -1334,8 +1334,9 @@ final class WMFAppViewController: UITabBarController, AppTabBarDelegate {
             selectedIndex = WMFAppTabType.places.rawValue
             currentTabNavigationController?.popToRootViewController(animated: animated)
             if let articleURL = activity.wmf_linkURL() {
-                tabBarCoordinator.places.viewController.updateViewModeToMap()
                 tabBarCoordinator.places.viewController.showArticleURL(articleURL)
+            } else if CLLocationCoordinate2DIsValid(activity.wmf_location) {
+                tabBarCoordinator.places.viewController.showLocation(activity.wmf_location)
             }
 
         case .random:

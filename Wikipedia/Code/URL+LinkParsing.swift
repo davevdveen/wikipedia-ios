@@ -235,9 +235,46 @@ extension URL {
     }
 }
 
+extension URL {
+    var wmf_articleURL: URL? {
+        guard
+            let articleStringUrl = self["WMFArticleURL"]?.selfOrNilIfEmpty,
+            let articleURL =  URL(string: articleStringUrl)
+        else { return nil }
+        
+        return articleURL
+    }
+    
+    var wmf_locationString: String? {
+        self["WMFLocation"]?.selfOrNilIfEmpty
+    }
+}
+
 @objc extension NSURL {
-    /// deprecated - use namespace methods
+    /// Deprecated - use namespace methods
     @objc var wmf_isWikiResource: Bool {
         return (self as URL).wikiResourcePath != nil
+    }
+    
+    /// Deprecated - use swift methods
+    @objc var wmf_articleURL: NSURL? {
+        return (self as URL).wmf_articleURL as? NSURL
+    }
+    
+    /// Deprecated - use swift methods
+    @objc var wmf_locationString: NSString? {
+        (self as URL).wmf_locationString as? NSString
+    }
+}
+
+private extension String {
+    var selfOrNilIfEmpty: String? { isEmpty ? nil : self }
+}
+
+private extension URL {
+    var urlComponents: URLComponents? { URLComponents(url: self, resolvingAgainstBaseURL: false) }
+    
+    subscript(parameter: String) -> String? {
+        urlComponents?.queryItems?.first(where: { $0.name == parameter })?.value
     }
 }

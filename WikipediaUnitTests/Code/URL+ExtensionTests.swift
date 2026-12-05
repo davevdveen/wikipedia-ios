@@ -1,4 +1,5 @@
 import XCTest
+@testable import WMF
 
 class URL_ExtensionTests: XCTestCase {
 
@@ -24,5 +25,24 @@ class URL_ExtensionTests: XCTestCase {
         // Off wiki link
         XCTAssertTrue(URL(string: "http://www.eff.org")!.doesOpenInBrowser)
     }
-
+    
+    func testArticleURL() {
+        // Absent article URL parameter
+        XCTAssertNil(URL(string: "wikipedia://places")!.wmf_articleURL)
+        XCTAssertNil(URL(string: "wikipedia://places?WMFArticleURL=")!.wmf_articleURL)
+        
+        // Valid article URL parameter
+        let validArticleURL = URL(string: "wikipedia://places?WMFArticleURL=https://en.wikipedia.org/wiki/Westlake_Shopping_Center")!
+        XCTAssertEqual(validArticleURL.wmf_articleURL?.absoluteString, "https://en.wikipedia.org/wiki/Westlake_Shopping_Center")
+    }
+    
+    func testLocationURL() {
+        // Absent location parameter
+        XCTAssertNil(URL(string: "wikipedia://places")!.wmf_locationString)
+        XCTAssertNil(URL(string: "wikipedia://places?WMFLocation=")!.wmf_locationString)
+        
+        // Valid location parameter
+        let validArticleURL = URL(string: "wikipedia://places?WMFLocation=52.0907374,5.1214201")!
+        XCTAssertEqual(validArticleURL.wmf_locationString, "52.0907374,5.1214201")
+    }
 }
