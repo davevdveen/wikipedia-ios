@@ -1242,6 +1242,7 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         guard viewIfLoaded != nil else {
             return
         }
+        navigationItem.searchController?.searchBar.selectedScopeButtonIndex = 0
         mapListToggle.selectedSegmentIndex = 0
         viewMode = .map
     }
